@@ -45,6 +45,11 @@ if [ -e /usr/magicx ]; then
 elif grep -qs '^HW_DEVICE="\{0,1\}RK3562' /etc/os-release; then
     export PLATFORM="PocketAIS"
     export PLATFORM_FAMILY="aisos"
+# BasedOS on the GKD 350H Ultra (RK3576S): its A53 cores report 0xd03 too, so it is decided by
+# its BaseOS target, before cpuinfo, like oakMOSS above.
+elif grep -q '^BASEOS_TARGET=gkd350hultra$' /etc/baseos-release 2>/dev/null; then
+    export PLATFORM="GKD350HUltra"
+    export PLATFORM_FAMILY="basedos"
 else
     INFO=$(cat /proc/cpuinfo 2> /dev/null)
     case $INFO in
@@ -180,6 +185,7 @@ device_names() {
         RG351P)           echo "ANBERNIC_RG351P"; echo "DARKMOSS" ;;
         Pixel2DarkMoss)   echo "GKD_PIXEL2_DARKMOSS"; echo "DARKMOSS" ;;
         PocketAIS)        echo "AISLPC_POCKET_AIS"; echo "AISLPC" ;;
+        GKD350HUltra)     echo "GKD_350H_ULTRA"; echo "BASEDOS" ;;
         Zero28)           echo "MAGICX_ZERO28"; echo "OAKMOSS_A133P" ;;
         Zero40)           echo "MAGICX_ZERO40"; echo "OAKMOSS_A133P" ;;
         XU20)             echo "MAGICX_XU20";   echo "OAKMOSS_A133P" ;;
@@ -645,6 +651,7 @@ baseos_field() {
 baseos_repo() {
     case "$(baseos_field TARGET)" in
         my355) echo "apommel/FlipBase" ;;
+        gkd350hultra) echo "theycallmeboxy/BasedOS" ;;
         *) echo "pvaibhav/BaseOS" ;;
     esac
 }
