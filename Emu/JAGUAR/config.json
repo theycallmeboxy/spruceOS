@@ -51,7 +51,8 @@
         "ANBERNIC_RGXX",
         "DARKMOSS",
         "AISLPC",
-        "OAKMOSS_A133P"
+        "OAKMOSS_A133P",
+        "BASEDOS"
       ],
       "options": [
         "bigpemu-standalone",
