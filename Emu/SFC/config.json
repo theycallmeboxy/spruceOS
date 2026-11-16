@@ -35,7 +35,8 @@
         "ANBERNIC_RGXX",
         "OAKMOSS_A133P",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ]
     },
     "Emulator_32": {

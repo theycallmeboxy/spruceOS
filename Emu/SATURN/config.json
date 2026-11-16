@@ -134,7 +134,8 @@
         "yabasanshiro-standalone-hle"
       ],
       "devices": [
-        "OAKMOSS_A133P"
+        "OAKMOSS_A133P",
+        "BASEDOS"
       ],
       "selected": "yabasanshiro_libretro",
       "overrides": {}
