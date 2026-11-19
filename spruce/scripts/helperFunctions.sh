@@ -652,6 +652,7 @@ baseos_field() {
 baseos_repo() {
     case "$(baseos_field TARGET)" in
         my355) echo "apommel/FlipBase" ;;
+        gkd350hultra) echo "theycallmeboxy/BasedOS" ;;
         *) echo "pvaibhav/BaseOS" ;;
     esac
 }
