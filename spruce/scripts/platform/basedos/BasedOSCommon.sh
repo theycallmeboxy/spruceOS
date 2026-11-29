@@ -8,13 +8,15 @@
 
 # The spruce login (password happygaming) for spruce's dropbear and Samba, as the H700 BaseOS
 # platform adds it (AnbernicXXCommon.sh): bind-mounted copies of /etc/passwd and /etc/shadow, never
-# written to the base's files; a reboot drops them.
+# written to the base's files; a reboot drops them. Root's password is locked in the copy: it is
+# BasedOS's (its baseos.conf, default root) for BasedOS's own SSH, and spruce's SSH would otherwise
+# take it too, a login spruce never shows. spruce itself still runs as root.
 add_spruce_system_user() {
     grep -q '^spruce:' /etc/passwd 2>/dev/null && return 0
 
     SP_HASH='$6$spruceos00$.nwqRlVkLe.wmkXcEHXcu127ZFxpFQ.8JDbdh4CRd.FbF5biVcIl9qeE9T6QNAbbJaFKp3MLUwlaPUN0alXcl.'
     cp /etc/passwd /tmp/spruce_passwd || return 0
-    cp /etc/shadow /tmp/spruce_shadow || return 0
+    sed 's/^root:[^:]*:/root:*:/' /etc/shadow > /tmp/spruce_shadow || return 0
     echo 'spruce:x:0:0:spruce:/root:/bin/sh' >> /tmp/spruce_passwd
     echo "spruce:${SP_HASH}:19000:0:99999:7:::" >> /tmp/spruce_shadow
     chmod 644 /tmp/spruce_passwd
@@ -45,9 +47,11 @@ basedos_portmaster_orientation() {
 #####   SSH   #####
   #################
 
-# spruce's own dropbear owns port 22, as on the H700 BaseOS: with SSH on it stops BasedOS's sshd
-# and starts its own, with SSH off it stops both (sshFunctions.sh, common64bit.sh's
-# get_ssh_service_name). Nothing to define here.
+# spruce's own dropbear owns port 22: BasedOS starts no SSH for spruce (its frontend-ssh.conf), so
+# spruce's "Enable SSH" is the only switch, as on spruce's other devices. A BasedOS sshd that's
+# there all the same (from a frontend before spruce, this boot) is stopped as on the H700 BaseOS:
+# with SSH on spruce stops it and starts its own, with SSH off it stops both (sshFunctions.sh,
+# common64bit.sh's get_ssh_service_name). Nothing to define here.
 
   ##################
 #####   WIFI   #####
