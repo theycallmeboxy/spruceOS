@@ -60,7 +60,7 @@ basedos_portmaster_orientation() {
 # spruce owns Wi-Fi, as on its wpa_supplicant devices: its own supplicant on the card's saved
 # networks ($WPA_SUPPLICANT_FILE) and udhcpc (BasedOS's default.script sets the address, route and
 # DNS). BasedOS only loads the board's Wi-Fi driver at boot (BASEDOS_WIFI_MODULE); its own
-# supplicant runs only in maintenance mode or after a failing frontend. device.sh's defaults
+# supplicant runs only in maintenance mode. device.sh's defaults
 # (wpa_supplicant networks, udhcpc) do the rest as they are.
 
 # The driver stays loaded (BasedOS loads it at boot; this covers a boot where that failed or hasn't
@@ -153,8 +153,59 @@ device_needs_strict_unmount() {
 # the next boot (its basedos-update), but only when asked: BasedOS's own updater app
 # (App/-FirmwareUpdate-/basedosUpdate.sh) fetches or finds one, asks for the install (basedos-update
 # request) and reboots. Releases come from BASEOS_TARGET's repo (baseos_repo).
+#
+# BasedOS's releases are pre-releases so far, which GitHub's /releases/latest leaves out, and each
+# carries the same file name (baseos-gkd350hultra-0.0.1.bosupd): a release is told by its tag
+# (v0.0.1-pre.8), and the installed BasedOS by its build, git describe when it was built
+# (v0.0.1-pre.8, or v0.0.1-pre.8-46-ge46ad4c for one built after that tag).
+
+# basedos_latest_release <file>: GitHub's JSON for the newest published release, pre-releases
+# included, with an update file for this model. Status 1 when GitHub can't be read or has none.
+basedos_latest_release() {
+    _blr_target="$(baseos_field TARGET)"
+    [ -n "$_blr_target" ] || return 1
+    curl -sf -m 20 "https://api.github.com/repos/$(baseos_repo)/releases?per_page=20" 2>/dev/null |
+        jq -e --arg p "baseos-$_blr_target-" '[.[] | select(.draft | not)
+            | select(any(.assets[]?; .name | startswith($p) and endswith(".bosupd")))] | first' > "$1" 2>/dev/null
+}
+
+# basedos_tag_older <a> <b>: true when release tag a (x.y.z or x.y.z-pre.N, no leading v) is older
+# than b. A release is newer than its own pre-releases.
+basedos_tag_older() {
+    _bto_a=${1%%-*} _bto_b=${2%%-*}
+    version_older_than "$_bto_a" "$_bto_b" && return 0
+    version_older_than "$_bto_b" "$_bto_a" && return 1
+    [ "$_bto_a" = "$1" ] && return 1
+    [ "$_bto_b" = "$2" ] && return 0
+    _bto_pa=$(printf '%s' "$1" | sed -n 's/^[0-9.]*-pre\.\([0-9][0-9]*\)$/\1/p')
+    _bto_pb=$(printf '%s' "$2" | sed -n 's/^[0-9.]*-pre\.\([0-9][0-9]*\)$/\1/p')
+    [ -n "$_bto_pa" ] && [ -n "$_bto_pb" ] && [ "$_bto_pa" -lt "$_bto_pb" ]
+}
+
+# basedos_build_state <tag>: the installed build against that release tag (no leading v): same,
+# newer (built after it, or changed from it: a development build), older, or unknown.
+basedos_build_state() {
+    _bbs_build="$(baseos_field BUILD)"
+    _bbs_build=${_bbs_build#v}
+    _bbs_tag=$(printf '%s' "$_bbs_build" | sed 's/-dirty.*$//; s/-[0-9][0-9]*-g[0-9a-f]*$//')
+    case "$_bbs_tag" in
+        [0-9]*.[0-9]*.[0-9]*) ;;
+        *) echo unknown; return ;;
+    esac
+    if [ "$_bbs_build" = "$1" ]; then echo same
+    elif [ "$_bbs_tag" = "$1" ]; then echo newer
+    elif basedos_tag_older "$_bbs_tag" "$1"; then echo older
+    else echo newer
+    fi
+}
+
 check_if_fw_needs_update() {
-    baseos_fw_needs_update
+    wifi_available_on_device && [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" = "1" ] || { echo "false"; return; }
+    _cfnu_json=/tmp/basedos_release_check.json
+    basedos_latest_release "$_cfnu_json" || { rm -f "$_cfnu_json"; echo "false"; return; }
+    _cfnu_tag="$(jq -r '.tag_name // empty' "$_cfnu_json" | sed 's/^[vV]//')"
+    rm -f "$_cfnu_json"
+    [ "$(basedos_build_state "$_cfnu_tag")" = "older" ] && echo "true" || echo "false"
 }
 
 local_fw_update_file() {
@@ -218,6 +269,18 @@ end_weston_port_leftovers() {
     fi
 }
 
+# basedos_port_failed <message>: undo device_prepare_for_ports_run and say why the port didn't
+# start, rather than going back to the menu without a word.
+basedos_port_failed() {
+    log_message "$1"
+    device_cleanup_after_ports_run
+    start_pyui_message_writer
+    log_and_display_message "$1"
+    sleep 4
+    stop_pyui_message_writer
+    return 1
+}
+
 run_basedos_port() {
     log_message "Running port on $PLATFORM w/ ($PLATFORM_ARCHITECTURE)"
 
@@ -228,7 +291,8 @@ run_basedos_port() {
 
     # Setup variables
     export HOME="/mnt/SDCARD/Saves/flip/home"
-    export LD_LIBRARY_PATH="$PORTS_LD_LIBRARY_PATH:$LD_LIBRARY_PATH"
+    # No empty entries: one would make the loader search the current directory.
+    export LD_LIBRARY_PATH="${PORTS_LD_LIBRARY_PATH:+$PORTS_LD_LIBRARY_PATH${LD_LIBRARY_PATH:+:}}$LD_LIBRARY_PATH"
     export LC_ALL=C
 
     export XDG_DATA_HOME="/mnt/SDCARD/Persistent/portmaster/"
@@ -251,7 +315,7 @@ run_basedos_port() {
         # 2026-11-21) calls it so: $raloc/retroarch $raconf -L <core> <content>. A line that
         # passes its own -c/--config is left as it is.
         tmp_launch_script=$(mktemp "${ROM_FILE}.basedos.XXXXXX") || {
-            log_message "Unable to create a temporary launch script for $ROM_FILE"
+            basedos_port_failed "Couldn't start $(basename "$ROM_FILE"): its launch script couldn't be written to the card."
             return 1
         }
         if ! sed -E '
@@ -259,8 +323,8 @@ run_basedos_port() {
                 /[[:space:]](-c|--config)(=|[[:space:]])/! s#(^[[:space:]]*|[;&|][[:space:]]*)(exec[[:space:]]+)?([^[:space:];|&]*/)?retroarch([[:space:]]|$)#\1\2env HOME=/mnt/SDCARD/RetroArch/ '"$_ra"' --config '"$PLATFORM_CFG"'\4#
             }
         ' "$ROM_FILE" > "$tmp_launch_script"; then
-            log_message "Unable to rewrite the RetroArch call in $ROM_FILE"
             rm -f "$tmp_launch_script"
+            basedos_port_failed "Couldn't start $(basename "$ROM_FILE"): its RetroArch call couldn't be set up."
             return 1
         fi
         chmod 755 "$tmp_launch_script"

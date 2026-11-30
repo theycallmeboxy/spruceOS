@@ -14,24 +14,21 @@
 
 SD_ROOT="/mnt/SDCARD"
 
-baseos_field() {
-    sed -n "s/^$1=//p" /etc/baseos-release 2>/dev/null | tr -d '"'
-}
-
 bail() {
     log_and_display_message "$1"
     sleep 6
     exit 1
 }
 
-# No network is the normal case on a model with no built-in radio, so say what
-# to do about it rather than just refusing.
-dongle_bail() {
-    bail "This device needs a USB WiFi dongle to download updates. Plug one in and enable WiFi, or put the baseos-$TARGET .bosupd from github.com/$REPO at the root of this card and run this app again.\n\nPress A to close."
+# Without Wi-Fi, say how to update by hand rather than just refusing.
+no_wifi_bail() {
+    bail "WiFi isn't available, so the update cannot be downloaded. Put the baseos-$TARGET .bosupd from github.com/$REPO/releases at the root of this card and run this app again.\n\nPress A to close."
 }
 
-INSTALLED="$(baseos_field BASEOS_VERSION)"
-TARGET="$(baseos_field BASEOS_TARGET)"
+# The build names the release it came from (v0.0.1-pre.8), which says more than the version.
+INSTALLED="$(baseos_field BUILD)"
+[ -n "$INSTALLED" ] || INSTALLED="$(baseos_field VERSION)"
+TARGET="$(baseos_field TARGET)"
 [ -n "$TARGET" ] || bail "Could not tell which BasedOS build this device runs, so there is nothing safe to download."
 DONE_MSG="Your device will now reboot to install the update, then restart once finished."
 
@@ -41,7 +38,6 @@ request_install() {
         bail "BasedOS couldn't be told to install the update. The file stays on the card: restart holding Select and choose Install update."
 }
 REPO="$(baseos_repo)"
-API="https://api.github.com/repos/$REPO/releases/latest"
 MANUAL_HELP="Please visit github.com/$REPO to manually download the proper version for your device."
 
 log_message "basedosUpdate.sh: installed $INSTALLED, target $TARGET"
@@ -67,11 +63,12 @@ log_and_display_message "BasedOS $INSTALLED is installed. Checking for a newer o
 acknowledge
 
 if ! device_wifi_is_available; then
-    dongle_bail 
+    no_wifi_bail
 elif [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" != "1" ]; then
     bail "WiFi is off, so the update cannot be downloaded. Please enable WiFi from spruce settings and try again."
 fi
-if ! curl -sf -m 20 -o /tmp/baseos_release.json "$API"; then
+# The newest release with an update file for this model, pre-releases included (BasedOSCommon.sh).
+if ! basedos_latest_release /tmp/baseos_release.json; then
     bail "Could not reach GitHub to look for a BasedOS update. Please try again later."
 fi
 
@@ -87,17 +84,20 @@ if [ -z "$ASSET_NAME" ] || [ -z "$ASSET_URL" ]; then
     bail "BasedOS ${LATEST:-latest} has no update file for this model ($TARGET), so it has to be installed by hand.\n\n$MANUAL_HELP"
 fi
 
-# An update file only applies on top of a BasedOS new enough to look for one. Status 1 = not
-# older (1.2.0-beta.1 is newer than 1.1.0, older than 1.2.0); 2 = unreadable, so no opinion.
-if [ -n "$INSTALLED" ]; then
-    baseos_version_older "$INSTALLED" "$LATEST"
-    if [ $? -eq 1 ]; then
+# The installed build against that release (BasedOSCommon.sh): only an older one, or one whose
+# build can't be read, is offered the update.
+case "$(basedos_build_state "$LATEST")" in
+    same)
         hide_fw_app
         log_and_display_message "Your installed BasedOS $INSTALLED is already the latest version. Press A to close."
         acknowledge
-        exit 0
-    fi
-fi
+        exit 0 ;;
+    newer)
+        hide_fw_app
+        log_and_display_message "Your installed BasedOS $INSTALLED is newer than the latest release ($LATEST). Press A to close."
+        acknowledge
+        exit 0 ;;
+esac
 
 FREE_MB="$(df -m "$SD_ROOT" | awk 'END {print $4}')"
 NEED_MB=$(( (${ASSET_SIZE:-0} / 1048576) + 50 ))
