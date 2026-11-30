@@ -22,7 +22,7 @@ The 350H Ultra (RK3576S) shares the Mali Bifrost GPU, the pad driver family and 
 with the dArkMoss RK3566 units, so its board code began from dArkMoss's. No spruce platform sources
 another base's Common file, and a change to dArkMoss's (a systemd base) shouldn't reach a BusyBox base, so
 the parts used here are copied, with their comments, under the banner "AS ON THE dArkMoss RK3566 UNITS
-(copied)". They keep their dArkMoss names (`darkmoss_unit`, `darkmoss_vibrate`, ...) so a maintainer can
+(copied)". They keep their dArkMoss names (`darkmoss_exit_sleep`, `darkmoss_vibrate`, ...) so a maintainer can
 match them to the originals.
 
 Copied (38): `new_execution_loop`, `resolve_pad_node`, `node_reports_volume_keys`,

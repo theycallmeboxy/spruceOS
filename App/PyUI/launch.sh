@@ -388,7 +388,8 @@ case "$PLATFORM" in
         # needs a libffi.so.8 BasedOS lacks, and when it wins libgbm fails to load and SDL
         # reports "kmsdrm not available" (seen on the unit). flip's python3.10 has
         # RPATH=$ORIGIN/../lib, which is searched before LD_LIBRARY_PATH, so ordering the path
-        # is not enough: PyUI alone gets the base's copy preloaded.
+        # is not enough: PyUI gets the base's copy preloaded. The helpers PyUI starts inherit the
+        # preload; it is the base's own library, which they would load from /usr/lib anyway.
         export PYSDL2_DLL_PATH=/mnt/SDCARD/App/PyUI/dll
         export LD_LIBRARY_PATH="/mnt/SDCARD/App/PyUI/dll:/usr/lib:/mnt/SDCARD/spruce/flip/lib"
         export SDL_VIDEODRIVER=kmsdrm
