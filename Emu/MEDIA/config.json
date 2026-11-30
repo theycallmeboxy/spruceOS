@@ -67,6 +67,18 @@
       ],
       "selected": "mpv",
       "overrides": {}
+    },
+    "Emulator_BASEDOS": {
+      "display": "Emulator",
+      "devices": [
+        "BASEDOS"
+      ],
+      "options": [
+        "ffplay",
+        "gme"
+      ],
+      "selected": "ffplay",
+      "overrides": {}
     }
   },
   "sortOrder": 3300,
