@@ -351,11 +351,21 @@ run_basedos_port() {
         # a reboot.
         # (/tmp/CRUSTY_LIBSDL64.so from the 64-bit Crusty, /tmp/CRUSTY_LIBSDL.so from the 32-bit one.)
         rm -f /tmp/CRUSTY_LIBSDL64.so /tmp/CRUSTY_LIBSDL.so
+        # CRUSTY_LIBEGL: stock's EGL behind godot-mali-fix, which keeps Godot 4's 2D drawing whole on
+        # this Mali driver (see godot-mali-fix/godot_mali_fix.c; other programs get stock's EGL as it is).
+        # Crusty keeps its EGL in a /tmp link the same way. 64-bit only: Godot 4 has no 32-bit runtime.
+        rm -f /tmp/CRUSTY_LIBEGL64.so
+        godot_mali_fix=/mnt/SDCARD/spruce/scripts/platform/basedos/godot-mali-fix/libgodot_mali_fix.so
+        if [ -e "$godot_mali_fix" ] && [ -e /usr/lib/libEGL.so.1 ]; then
+            export CRUSTY_LIBEGL="$godot_mali_fix"
+        else
+            unset CRUSTY_LIBEGL
+        fi
         if command -v basedos-udev >/dev/null 2>&1 && basedos-udev start; then
             weston_udev=1
-            log_message "Weston port: CRUSTY_LIBSDL=$CRUSTY_LIBSDL, udevd started"
+            log_message "Weston port: CRUSTY_LIBSDL=$CRUSTY_LIBSDL, CRUSTY_LIBEGL=${CRUSTY_LIBEGL:-the pack's choice}, udevd started"
         else
-            log_message "Weston port: CRUSTY_LIBSDL=$CRUSTY_LIBSDL, no udevd (BasedOS older than basedos-udev?)"
+            log_message "Weston port: CRUSTY_LIBSDL=$CRUSTY_LIBSDL, CRUSTY_LIBEGL=${CRUSTY_LIBEGL:-the pack's choice}, no udevd (BasedOS older than basedos-udev?)"
         fi
     fi
 
