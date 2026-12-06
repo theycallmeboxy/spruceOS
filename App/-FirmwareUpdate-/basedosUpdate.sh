@@ -22,13 +22,13 @@ bail() {
 
 # Without Wi-Fi, say how to update by hand rather than just refusing.
 no_wifi_bail() {
-    bail "WiFi isn't available, so the update cannot be downloaded. Put the baseos-$TARGET .bosupd from github.com/$REPO/releases at the root of this card and run this app again.\n\nPress A to close."
+    bail "WiFi isn't available, so the update cannot be downloaded. Put the basedos-$TARGET .bosupd from github.com/$REPO/releases at the root of this card and run this app again.\n\nPress A to close."
 }
 
 # The build names the release it came from (v0.0.1-pre.8), which says more than the version.
-INSTALLED="$(baseos_field BUILD)"
-[ -n "$INSTALLED" ] || INSTALLED="$(baseos_field VERSION)"
-TARGET="$(baseos_field TARGET)"
+INSTALLED="$(basedos_field BUILD)"
+[ -n "$INSTALLED" ] || INSTALLED="$(basedos_field VERSION)"
+TARGET="$(basedos_field TARGET)"
 [ -n "$TARGET" ] || bail "Could not tell which BasedOS build this device runs, so there is nothing safe to download."
 DONE_MSG="Your device will now reboot to install the update, then restart once finished."
 
@@ -37,7 +37,7 @@ request_install() {
     /usr/sbin/basedos-update request ||
         bail "BasedOS couldn't be told to install the update. The file stays on the card: restart holding Select and choose Install update."
 }
-REPO="$(baseos_repo)"
+REPO="$(basedos_repo)"
 MANUAL_HELP="Please visit github.com/$REPO to manually download the proper version for your device."
 
 log_message "basedosUpdate.sh: installed $INSTALLED, target $TARGET"
@@ -68,17 +68,17 @@ elif [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" != "1" ]; then
     bail "WiFi is off, so the update cannot be downloaded. Please enable WiFi from spruce settings and try again."
 fi
 # The newest release with an update file for this model, pre-releases included (BasedOSCommon.sh).
-if ! basedos_latest_release /tmp/baseos_release.json; then
+if ! basedos_latest_release /tmp/basedos_release.json; then
     bail "Could not reach GitHub to look for a BasedOS update. Please try again later."
 fi
 
-LATEST="$(jq -r '.tag_name // empty' /tmp/baseos_release.json | sed 's/^v//')"
-ASSET_NAME="$(jq -r --arg t "baseos-${TARGET}-" '.assets[]? | select(.name | startswith($t) and endswith(".bosupd")) | .name' /tmp/baseos_release.json | head -n 1)"
-ASSET_URL="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .browser_download_url' /tmp/baseos_release.json | head -n 1)"
-ASSET_SIZE="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .size' /tmp/baseos_release.json | head -n 1)"
-SUMS_URL="$(jq -r '.assets[]? | select(.name == "SHA256SUMS") | .browser_download_url' /tmp/baseos_release.json | head -n 1)"
+LATEST="$(jq -r '.tag_name // empty' /tmp/basedos_release.json | sed 's/^v//')"
+ASSET_NAME="$(jq -r --arg t "basedos-${TARGET}-" '.assets[]? | select(.name | startswith($t) and endswith(".bosupd")) | .name' /tmp/basedos_release.json | head -n 1)"
+ASSET_URL="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .browser_download_url' /tmp/basedos_release.json | head -n 1)"
+ASSET_SIZE="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .size' /tmp/basedos_release.json | head -n 1)"
+SUMS_URL="$(jq -r '.assets[]? | select(.name == "SHA256SUMS") | .browser_download_url' /tmp/basedos_release.json | head -n 1)"
 # GitHub's own sha256 of the asset, for releases without a SHA256SUMS (baseos-my355 before 1.2.0).
-ASSET_DIGEST="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .digest // empty' /tmp/baseos_release.json | head -n 1 | sed -n 's/^sha256://p')"
+ASSET_DIGEST="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .digest // empty' /tmp/basedos_release.json | head -n 1 | sed -n 's/^sha256://p')"
 
 if [ -z "$ASSET_NAME" ] || [ -z "$ASSET_URL" ]; then
     bail "BasedOS ${LATEST:-latest} has no update file for this model ($TARGET), so it has to be installed by hand.\n\n$MANUAL_HELP"
@@ -123,8 +123,8 @@ fi
 WANT=""
 WANT_FROM=""
 # download_url_to_file follows GitHub's redirect for release files (a bare curl -sf saved it empty).
-if [ -n "$SUMS_URL" ] && download_url_to_file "$SUMS_URL" /tmp/baseos_sums; then
-    WANT="$(awk -v n="$ASSET_NAME" '$2 == n || $2 == "*"n {print $1}' /tmp/baseos_sums | head -n 1)"
+if [ -n "$SUMS_URL" ] && download_url_to_file "$SUMS_URL" /tmp/basedos_sums; then
+    WANT="$(awk -v n="$ASSET_NAME" '$2 == n || $2 == "*"n {print $1}' /tmp/basedos_sums | head -n 1)"
     WANT_FROM="SHA256SUMS"
 fi
 if [ -z "$WANT" ] && [ -n "$ASSET_DIGEST" ]; then

@@ -113,7 +113,7 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 | `Emu/N64/remaps/Spruce-GKD350HUltra.rmp` | `Spruce-AnbernicXX640480OneStick.rmp` (same content) | The C buttons on face buttons for RetroArch's N64 cores under "Spruce (per device)": without a file named for this platform, `load_n64_controller_profile` leaves the cores' defaults (C on a right stick this device doesn't have). |
 | `Emu/DC/default_configs/flycast/pads/GKD350HUltra/` | (own) | Positional A/B/X/Y, L1/R1 as Z/C, L2/R2 as the triggers. |
 | `RetroArch/platform/retroarch-GKD350HUltra.cfg.bak`, `RetroArch/.retroarch/autoconfig/linuxraw/gkd_atom_joypad.cfg` | (own) | This pad under RetroArch's linuxraw driver (no udevd). |
-| `App/-FirmwareUpdate-/basedosUpdate.sh` | `baseosUpdate.sh` | BasedOS installs an update only when asked (a `.bosupd` just left on the card isn't installed), so its updater runs `basedos-update request` before the reboot. Its own copy, so the BaseOS devices' updater is upstream's; `firmwareUpdate.sh` sends BasedOS (`BASEOS_NAME=BasedOS`) to it with one line, before the BaseOS line. |
+| `App/-FirmwareUpdate-/basedosUpdate.sh` | `baseosUpdate.sh` | BasedOS installs an update only when asked (a `.bosupd` just left on the card isn't installed), so its updater runs `basedos-update request` before the reboot. Its own copy, so the BaseOS devices' updater is upstream's; `firmwareUpdate.sh` sends BasedOS (`/etc/basedos-release`) to it with one line, before the BaseOS line. |
 
 ## Where this platform still edits shared files, and why
 
@@ -121,8 +121,8 @@ Only where spruce has no per-platform mechanism, each change used by this platfo
 
 - **Device lists** (`Emu/*/config.json`, `App/*/config.json`): `BASEDOS` added where a system or app is
   checked on the device. This is spruce's mechanism for listing.
-- **Per-platform branches** spruce already has for other platforms: `helperFunctions.sh` (detection,
-  `device_names`, `baseos_repo`), `App/PyUI/launch.sh`, `App/AccentColor/launch.sh`, `App/Gallery/launch.sh`,
+- **Per-platform branches** spruce already has for other platforms: `helperFunctions.sh` (detection by
+  `/etc/basedos-release`, `device_names`), `App/PyUI/launch.sh`, `App/AccentColor/launch.sh`, `App/Gallery/launch.sh`,
   `App/PixelReader/launch.sh`, the DraStic, Flycast, Mupen, PPSSPP,
   BigPEmu and GameTank launch functions (`emu/lib/*_functions.sh`; the last two: the positional SDL pad
   map, as for the Anbernics, which BasedOS's SDL needs to see this pad as a game controller at all),

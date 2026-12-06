@@ -46,8 +46,8 @@ elif grep -qs '^HW_DEVICE="\{0,1\}RK3562' /etc/os-release; then
     export PLATFORM="PocketAIS"
     export PLATFORM_FAMILY="aisos"
 # BasedOS on the GKD 350H Ultra (RK3576S): its A53 cores report 0xd03 too, so it is decided by
-# its BaseOS target, before cpuinfo, like oakMOSS above.
-elif [ -f /etc/baseos-release ] && grep -qE '^BASEOS_TARGET="?gkd350hultra"?$' /etc/baseos-release; then
+# its BasedOS target, before cpuinfo, like oakMOSS above.
+elif [ -f /etc/basedos-release ] && grep -qE '^BASEDOS_TARGET="?gkd350hultra"?$' /etc/basedos-release; then
     export PLATFORM="GKD350HUltra"
     export PLATFORM_FAMILY="basedos"
 else
@@ -652,7 +652,6 @@ baseos_field() {
 baseos_repo() {
     case "$(baseos_field TARGET)" in
         my355) echo "apommel/FlipBase" ;;
-        gkd350hultra) echo "theycallmeboxy/BasedOS" ;;
         *) echo "pvaibhav/BaseOS" ;;
     esac
 }

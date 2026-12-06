@@ -9,7 +9,7 @@
 # The spruce login (password happygaming) for spruce's dropbear and Samba, as the H700 BaseOS
 # platform adds it (AnbernicXXCommon.sh): bind-mounted copies of /etc/passwd and /etc/shadow, never
 # written to the base's files; a reboot drops them. Root's password is locked in the copy: it is
-# BasedOS's (its baseos.conf, default root) for BasedOS's own SSH, and spruce's SSH would otherwise
+# BasedOS's (its basedos.conf, default root) for BasedOS's own SSH, and spruce's SSH would otherwise
 # take it too, a login spruce never shows. spruce itself still runs as root.
 add_spruce_system_user() {
     grep -q '^spruce:' /etc/passwd 2>/dev/null && return 0
@@ -149,23 +149,34 @@ device_needs_strict_unmount() {
 #####   FIRMWARE   #####
   ######################
 
-# As the BaseOS platforms, BasedOS installs a baseos-<target>-<version>.bosupd from the card root at
+# As the BaseOS platforms, BasedOS installs a basedos-<target>-<version>.bosupd from the card root at
 # the next boot (its basedos-update), but only when asked: BasedOS's own updater app
 # (App/-FirmwareUpdate-/basedosUpdate.sh) fetches or finds one, asks for the install (basedos-update
-# request) and reboots. Releases come from BASEOS_TARGET's repo (baseos_repo).
+# request) and reboots. BasedOS names itself as FlipBase does (/etc/basedos-release, BASEDOS_ keys),
+# so it has its own helpers here rather than the BaseOS ones (baseos_field, baseos_repo).
 #
 # BasedOS's releases are pre-releases so far, which GitHub's /releases/latest leaves out, and each
-# carries the same file name (baseos-gkd350hultra-0.0.1.bosupd): a release is told by its tag
+# carries the same file name (basedos-gkd350hultra-0.0.1.bosupd): a release is told by its tag
 # (v0.0.1-pre.8), and the installed BasedOS by its build, git describe when it was built
 # (v0.0.1-pre.8, or v0.0.1-pre.8-46-ge46ad4c for one built after that tag).
+
+# basedos_field <KEY>: BASEDOS_<KEY> from /etc/basedos-release, quotes removed.
+basedos_field() {
+    sed -n "s/^BASEDOS_$1=//p" /etc/basedos-release 2>/dev/null | tr -d '"'
+}
+
+# basedos_repo: the GitHub project BasedOS's releases come from.
+basedos_repo() {
+    echo "theycallmeboxy/BasedOS"
+}
 
 # basedos_latest_release <file>: GitHub's JSON for the newest published release, pre-releases
 # included, with an update file for this model. Status 1 when GitHub can't be read or has none.
 basedos_latest_release() {
-    _blr_target="$(baseos_field TARGET)"
+    _blr_target="$(basedos_field TARGET)"
     [ -n "$_blr_target" ] || return 1
-    curl -sf -m 20 "https://api.github.com/repos/$(baseos_repo)/releases?per_page=20" 2>/dev/null |
-        jq -e --arg p "baseos-$_blr_target-" '[.[] | select(.draft | not)
+    curl -sf -m 20 "https://api.github.com/repos/$(basedos_repo)/releases?per_page=20" 2>/dev/null |
+        jq -e --arg p "basedos-$_blr_target-" '[.[] | select(.draft | not)
             | select(any(.assets[]?; .name | startswith($p) and endswith(".bosupd")))] | first' > "$1" 2>/dev/null
 }
 
@@ -185,7 +196,7 @@ basedos_tag_older() {
 # basedos_build_state <tag>: the installed build against that release tag (no leading v): same,
 # newer (built after it, or changed from it: a development build), older, or unknown.
 basedos_build_state() {
-    _bbs_build="$(baseos_field BUILD)"
+    _bbs_build="$(basedos_field BUILD)"
     _bbs_build=${_bbs_build#v}
     _bbs_tag=$(printf '%s' "$_bbs_build" | sed 's/-dirty.*$//; s/-[0-9][0-9]*-g[0-9a-f]*$//')
     case "$_bbs_tag" in
@@ -208,12 +219,14 @@ check_if_fw_needs_update() {
     [ "$(basedos_build_state "$_cfnu_tag")" = "older" ] && echo "true" || echo "false"
 }
 
+# A .bosupd for this model put at the root of the card by hand.
 local_fw_update_file() {
-    baseos_local_update_file
+    _lfu_target="$(basedos_field TARGET)"
+    [ -n "$_lfu_target" ] && ls /mnt/SDCARD/basedos-"$_lfu_target"-*.bosupd 2>/dev/null | sort | tail -n 1
 }
 
 device_get_fw_version() {
-    sed -n 's/^BASEOS_VERSION=//p' /etc/baseos-release 2>/dev/null | tr -d '"'
+    basedos_field VERSION
 }
 
   ###################
