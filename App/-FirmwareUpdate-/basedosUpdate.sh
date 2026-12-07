@@ -2,9 +2,9 @@
 # BasedOS update (the GKD 350H Ultra), called by firmwareUpdate.sh: BasedOS's own copy of
 # baseosUpdate.sh, so the BaseOS devices' updater stays as it is.
 #
-# BasedOS updates itself from a .bosupd file at the root of the frontend card, but only when asked
+# BasedOS updates itself from a .based file at the root of the frontend card, but only when asked
 # for it: this app asks (basedos-update request) right before the reboot, and BasedOS installs the
-# update at the next boot and removes the file afterwards. (A .bosupd just put on the card isn't
+# update at the next boot and removes the file afterwards. (A .based just put on the card isn't
 # installed by itself; BasedOS's maintenance menu can install one too.) So all this does is work out
 # which file this model needs, fetch it from the BasedOS releases, check it, ask for the install
 # and reboot.
@@ -22,7 +22,7 @@ bail() {
 
 # Without Wi-Fi, say how to update by hand rather than just refusing.
 no_wifi_bail() {
-    bail "WiFi isn't available, so the update cannot be downloaded. Put the basedos-$TARGET .bosupd from github.com/$REPO/releases at the root of this card and run this app again.\n\nPress A to close."
+    bail "WiFi isn't available, so the update cannot be downloaded. Put the basedos-$TARGET .based from github.com/$REPO/releases at the root of this card and run this app again.\n\nPress A to close."
 }
 
 # The build names the release it came from (v0.0.1-pre.8), which says more than the version.
@@ -42,7 +42,7 @@ MANUAL_HELP="Please visit github.com/$REPO to manually download the proper versi
 
 log_message "basedosUpdate.sh: installed $INSTALLED, target $TARGET"
 
-# A .bosupd put at the root of the card by hand only needs the reboot.
+# A .based put at the root of the card by hand only needs the reboot.
 LOCAL="$(local_fw_update_file)"
 if [ -n "$LOCAL" ]; then
     log_message "basedosUpdate.sh: found $LOCAL"
@@ -73,7 +73,7 @@ if ! basedos_latest_release /tmp/basedos_release.json; then
 fi
 
 LATEST="$(jq -r '.tag_name // empty' /tmp/basedos_release.json | sed 's/^v//')"
-ASSET_NAME="$(jq -r --arg t "basedos-${TARGET}-" '.assets[]? | select(.name | startswith($t) and endswith(".bosupd")) | .name' /tmp/basedos_release.json | head -n 1)"
+ASSET_NAME="$(jq -r --arg t "basedos-${TARGET}-" '.assets[]? | select(.name | startswith($t) and endswith(".based")) | .name' /tmp/basedos_release.json | head -n 1)"
 ASSET_URL="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .browser_download_url' /tmp/basedos_release.json | head -n 1)"
 ASSET_SIZE="$(jq -r --arg n "$ASSET_NAME" '.assets[]? | select(.name == $n) | .size' /tmp/basedos_release.json | head -n 1)"
 SUMS_URL="$(jq -r '.assets[]? | select(.name == "SHA256SUMS") | .browser_download_url' /tmp/basedos_release.json | head -n 1)"
