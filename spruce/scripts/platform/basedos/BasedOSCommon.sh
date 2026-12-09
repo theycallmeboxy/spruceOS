@@ -210,12 +210,19 @@ basedos_build_state() {
     fi
 }
 
+# The newest release from GitHub when it can be read, else the release this card's spruce expects
+# (TARGET_BASEDOS_VERSION, the board's cfg), as baseos_fw_needs_update falls back to
+# TARGET_BASEOS_VERSION: at boot this runs before Wi-Fi is up.
 check_if_fw_needs_update() {
-    wifi_available_on_device && [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" = "1" ] || { echo "false"; return; }
-    _cfnu_json=/tmp/basedos_release_check.json
-    basedos_latest_release "$_cfnu_json" || { rm -f "$_cfnu_json"; echo "false"; return; }
-    _cfnu_tag="$(jq -r '.tag_name // empty' "$_cfnu_json" | sed 's/^[vV]//')"
-    rm -f "$_cfnu_json"
+    _cfnu_tag=""
+    if wifi_available_on_device && [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" = "1" ]; then
+        _cfnu_json=/tmp/basedos_release_check.json
+        basedos_latest_release "$_cfnu_json" &&
+            _cfnu_tag="$(jq -r '.tag_name // empty' "$_cfnu_json" | sed 's/^[vV]//')"
+        rm -f "$_cfnu_json"
+    fi
+    [ -n "$_cfnu_tag" ] || _cfnu_tag="${TARGET_BASEDOS_VERSION:-}"
+    [ -n "$_cfnu_tag" ] || { echo "false"; return; }
     [ "$(basedos_build_state "$_cfnu_tag")" = "older" ] && echo "true" || echo "false"
 }
 
