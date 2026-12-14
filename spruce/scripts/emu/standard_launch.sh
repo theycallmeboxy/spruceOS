@@ -79,8 +79,12 @@ case $EMU_NAME in
 		;;
 		
 	"COCO")			
-		. /mnt/SDCARD/spruce/scripts/emu/lib/xroar_functions.sh
-		run_xroar
+		if [ "$CORE" = "librexroar" ]; then
+			run_retroarch
+		else
+			. /mnt/SDCARD/spruce/scripts/emu/lib/xroar_functions.sh
+			run_xroar
+		fi
 		;;
 		
 	"DC"|"NAOMI"|"ATOMISWAVE")
@@ -122,7 +126,7 @@ case $EMU_NAME in
 		;;
 
 	"NDS"|"NDSI")
-		if [ "$CORE" = "pokedaisy_ds" ]; then
+		if [ "$CORE" = "pokedaisy_ds" ] || [ "$CORE" = "arq_nds" ]; then
 			run_retroarch
 			
 		elif [ "$CORE" = "DSperate-Tate" ]; then

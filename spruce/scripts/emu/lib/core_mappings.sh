@@ -9,6 +9,21 @@ get_core_folder() {
         "2048_libretro.so") echo "2048" ;;
         "81_libretro.so") echo "81" ;;
         "a5200_libretro.so") echo "a5200" ;;
+        "arq_atr_libretro.so") echo "arqATR" ;;
+        "arq_clsc_libretro.so") echo "arqCLSC" ;;
+        "arq_gba_libretro.so") echo "arqGBA" ;;
+        "arq_gen_libretro.so") echo "arqGEN" ;;
+        "arq_jag_libretro.so") echo "arqJAG" ;;
+        "arq_mos_libretro.so") echo "arqMOS" ;;
+        "arq_n64_libretro.so") echo "arqN64" ;;
+        "arq_nds_libretro.so") echo "arqNDS" ;;
+        "arq_neo_libretro.so") echo "arqNEO" ;;
+        "arq_nes_arcade_libretro.so") echo "arqNES Arcade" ;;
+        "arq_nes_libretro.so") echo "arqNES" ;;
+        "arq_pckt_libretro.so") echo "arqPCKT" ;;
+        "arq_psx_libretro.so") echo "arqPSX" ;;
+        "arq_sat_libretro.so") echo "arqSAT" ;;
+        "arq_snes_libretro.so") echo "arqSNES" ;;
         "ardens_libretro.so") echo "Ardens" ;;
         "armgba_libretro.so") echo "armGBA" ;;
         "armn64_libretro.so") echo "armN64" ;;
@@ -119,6 +134,7 @@ get_core_folder() {
         "vice_x64_libretro.so") echo "VICE x64" ;;
         "vice_xvic_libretro.so") echo "VICE xvic" ;;
         "x1_libretro.so") echo "x1" ;;
+        "librexroar_libretro.so") echo "LibReXRoar" ;;
         "yabasanshiro_libretro.so") echo "YabaSanshiro" ;;
         *) echo "UNKNOWN" ;;
     esac
