@@ -21,7 +21,8 @@
     "AISLPC",
     "MIYOO_A30",
     "MIYOO_MINI_FAMILY",
-    "OAKMOSS_A133P"
+    "OAKMOSS_A133P",
+    "BASEDOS"
   ],
   "requiredfiles": [
     [

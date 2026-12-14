@@ -52,6 +52,17 @@ run_advmame() {
 			[ -f "$EMU_DIR/advmame.log" ] && cp "$EMU_DIR/advmame.log" "$ADVMAME_LOG"
 			kill -9 $(pidof gptokeyb2) 2>/dev/null
 			;;
+		"GKD350HUltra")
+			# As the Flip, with spruce's map for this pad: BasedOS has no udev, so SDL (and
+			# gptokeyb2's hotkeys) know the pad only from it. advmame reads the pad raw (its .rc).
+			[ -f "$EMU_DIR/advmame.log" ] && rm "$EMU_DIR/advmame.log"
+			export LD_LIBRARY_PATH="/mnt/SDCARD/Persistent/portmaster/PortMaster:$LD_LIBRARY_PATH"
+			export_sdl_gamecontroller_map
+			/mnt/SDCARD/Persistent/portmaster/PortMaster/gptokeyb2 $EMU_DIR/advmame -c "$EMU_DIR/advmame.ini" &
+			$EMU_DIR/advmame -dir_rom "$ROM_DIR" "${GAME%.*}" -log
+			[ -f "$EMU_DIR/advmame.log" ] && cp "$EMU_DIR/advmame.log" "$ADVMAME_LOG"
+			kill -9 $(pidof gptokeyb2) 2>/dev/null
+			;;
 		"Pixel2")
 			[ -f "$EMU_DIR/advmame.log" ] && rm "$EMU_DIR/advmame.log"
 			export SDL_GAMECONTROLLERCONFIG="/mnt/SDCARD/Emu/PORTS/gamecontrollerdb_nintendo.txt"

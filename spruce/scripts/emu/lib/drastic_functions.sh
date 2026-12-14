@@ -186,8 +186,8 @@ run_drastic_PocketAIS() { run_drastic64 ; }
 
 ##### GKD 350H ULTRA (BasedOS) #####
 
-# As on dArkMoss: the unmodified 64-bit DraStic, drawn through BasedOS's system SDL, which
-# turns the picture for the rotated panel.
+# As on dArkMoss: the unmodified 64-bit DraStic, drawn through BasedOS's system SDL; the
+# picture is turned for the panel by BasedOS (its DRM rotation library on the newer releases).
 run_drastic_GKD350HUltra() { run_drastic64 ; }
 
 

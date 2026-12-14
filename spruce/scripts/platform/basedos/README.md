@@ -42,14 +42,14 @@ Differences from the originals:
 
 | What | Why |
 |---|---|
-| `take_screenshot` adds `transpose=1` to its ffmpeg filter, and only uses spruce's ffmpeg | The KMS plane it grabs is the panel's 1440x1600 scanout, turned (BasedOS's SDL2 turns every frame with the RGA); turned back, the capture is the 1600x1440 picture. dArkMoss's takes the turn from `SCREENSHOT_FILTER` in the platform cfg (upstream since cec13d1de); this copy keeps its own, and the cfg sets no `SCREENSHOT_FILTER`. BasedOS has no system ffmpeg to fall back to. |
+| `take_screenshot` adds `transpose=1` to its ffmpeg filter, and only uses spruce's ffmpeg | The KMS plane it grabs is the panel's 1440x1600 scanout, turned (BasedOS's DRM rotation library turns every frame with the RGA); turned back, the capture is the 1600x1440 picture. dArkMoss's takes the turn from `SCREENSHOT_FILTER` in the platform cfg (upstream since cec13d1de); this copy keeps its own, and the cfg sets no `SCREENSHOT_FILTER`. BasedOS has no system ffmpeg to fall back to. |
 | `device_get_battery_percent` reads the kernel's gauge only | dArkMoss's reads BatteryPlus's file first, a dArkMoss image service. |
 | Not copied: `send_menu_button_to_retroarch` | dArkMoss's sends through Debian's `/usr/bin/nc` because spruce's `netcat` doesn't run there. It runs on BasedOS, so `common64bit.sh`'s own applies (checked on the unit 2026-11-24: it opens and closes RetroArch's menu). |
-| `setup_for_retroarch` has no 32-bit branch | BasedOS has no 32-bit RetroArch (`DEVICE_HAS_32_BIT_RA=false`). |
 | Not copied: `darkmoss_debug_dump`, `darkmoss_drm_holders`, `darkmoss_import_card_networks`, `darkmoss_power_action`, `darkmoss_prepare_for_poweroff`, `darkmoss_shutdown_logo`, `darkmoss_ssh_up`, `darkmoss_wifi_up`, `migrate_platform_files`, and `utils/rk817_pmic.sh` | Only dArkMoss's own `device_init`, Wi-Fi, SSH and power code reach them, and this platform replaces all of those (BasedOSCommon.sh, its own `device_init`). The RK817 PMIC isn't on this board. |
 | Not copied: dArkMoss's firmware functions (`darkmoss_installed_version`, `darkmoss_unit`, the update checks) | BasedOS updates through its own updater (BasedOSCommon.sh, `basedosUpdate.sh`). |
 | Replaced by this platform's own: `device_init`, `device_write_default_asound_rc`, `device_low_battery_shutdown_ok`, `set_default_ra_hotkeys`, `set_event_arg_for_idlemon` | Board differences: the ES9018K2M DAC's "Digital" control as the volume (no softvol), the bq25890 charger, this pad's RetroArch numbering, idle watch on the pad's js node. |
 | Added: `device_home_button_pressed` (as the Smart Pro S's and XU20's, `tina-stock/SmartProS.sh`, `oakmoss/XU20.sh`) | The button printed "Home" (`B_HOME`): in a game, the Home button action from Button Settings (`homeAction`, listed for `GKD_350H_ULTRA` in `Saves/spruce/spruce-config.json`); without it, buttons_watchdog's call fell through to `device.sh`'s logging default. Checked on the unit 2026-11-21: Home in RetroArch saved the game and opened the Game Switcher. |
+| Added: `device_vulkan_env` (as the Flip's, `tina-stock/Flip.sh`) | spruce takes RetroArch's Vulkan path (`vulkan_launch.sh`, 3DS) only where the device defines it. BasedOS carries stock's Mali Vulkan driver and its ICD file where the loader looks by default, so it only checks that file and sets SDL's KMSDRM and ALSA drivers. Checked on the unit 2026-12-14: RetroArch on Vulkan (`VK_KHR_display`, turned by BasedOS's DRM rotation library) upright, mGBA at 60 fps. |
 
 The board's own code sits above the banner; the sources it needs (`common64bit.sh`,
 `utils/cpu_control_functions.sh`, `utils/watchdog_launcher.sh`, `retroarch_utils.sh`,
@@ -72,13 +72,19 @@ out as dArkMoss-only (2026-11-24): `BATTERYPLUS_PERCENT_FILE` (a dArkMoss image 
 `CPU_SMART_GOVENOR` (cpu0's governor; cpu0 is parked here), `RA_BIN_32` (no 32-bit RetroArch) and the
 `SYSTEM_VOLUME_*` table (this platform's `set_volume` maps the level itself).
 
+`SCREEN_ROTATION`, how far PyUI (its own SDL2) turns its canvas, follows `BASEDOS_PANEL_ROTATION_CCW` in
+`/etc/basedos-release`: 0 where BasedOS's DRM rotation library (`libbasedos_drm_rotate.so`, loaded into every
+program) turns the picture, 270 on older BasedOS, which turned it in its SDL2 only; 270 when the file or the key
+is missing or the value isn't 0, 90, 180 or 270. The cfg reads it with shell builtins, as it is sourced often, so one card works on
+both. `DISPLAY_ROTATION` stays 0: every other program sees 1600x1440 either way.
+
 ### `BasedOSCommon.sh`: what is BasedOS's rather than the board's
 
 | Function | Copied from | Why its own |
 |---|---|---|
 | Wi-Fi power, Bluetooth stubs, sleep, power, firmware functions | the BaseOS platforms' | BasedOS has no systemd or NetworkManager: the Wi-Fi link up and down (spruce's wpa_supplicant/udhcpc defaults in `device.sh` do the rest), BasedOS's `basedos-suspend`, BusyBox `poweroff`/`reboot`, BasedOS's updater (`.based`, its own extension: the BaseOS hosts install any `.bosupd` on the card). |
 | `add_spruce_system_user` | `h700/AnbernicXXCommon.sh` | The spruce login (dropbear, Samba) on a base whose `/etc/passwd` lacks it. Was briefly moved into a shared `utils/spruce_system_user.sh` used by both platforms; reverted, the H700 file is upstream's again. |
-| `basedos_portmaster_orientation` | (new; replaces a hook) | PortMaster guesses a 270-degree panel (stock's `fbcon=rotate:3`, the panel's portrait mode) and would turn its GUI and ports on top of BasedOS's SDL2, which already turns the panel. Adds `DISPLAY_ORIENTATION="0"` to `/tmp/spruce_device_info.env`, which runtime.sh writes before `device_init` and PortMaster's `device_info.txt` reads after its own guess. Was briefly a `PORTMASTER_DISPLAY_ORIENTATION` hook in `runtimeHelper.sh`; removed. |
+| `basedos_portmaster_orientation` | (new; replaces a hook) | PortMaster guesses a 270-degree panel (stock's `fbcon=rotate:3`, the panel's portrait mode) and would turn its GUI and ports on top of BasedOS, which already turns the picture for every program. Adds `DISPLAY_ORIENTATION="0"` to `/tmp/spruce_device_info.env`, which runtime.sh writes before `device_init` and PortMaster's `device_info.txt` reads after its own guess. Was briefly a `PORTMASTER_DISPLAY_ORIENTATION` hook in `runtimeHelper.sh`; removed. |
 | `run_basedos_port` | `emu/lib/ports_functions.sh`'s `run_port`, plus the A30's script rewrite (`run_A30_port`) | PortMaster's RetroArch-core ports (Quake, ...) call `$raloc/retroarch`, which is `/usr/bin/retroarch` for a firmware their scripts don't name; BasedOS has no RetroArch of its own. A port runs from a copy of its script whose `retroarch` call is spruce's own RetroArch (`RA_BIN_64`) with this platform's config, started as `run_retroarch` starts it (with RetroArch's `.asoundrc` written for this device first, `asound-setup.sh`: the card may last have been in another device), and every port is waited for (run_port starts RetroArch ports in the background, so the menu would come back over the game). Ports on PortMaster's Weston pack (`westonwrap.sh`) also get BasedOS's udevd for their length (`basedos-udev start/stop`: libinput finds input devices only in udev's database, and BasedOS doesn't otherwise run udevd) and `CRUSTY_LIBSDL` pointing at BasedOS's SDL2 (the pack would take PortMaster's own libSDL2, which its Crusty layer can't tell from the program's calls, and recurses), `CRUSTY_LIBSDL32` at BasedOS's 32-bit one for the pack's 32-bit ports, `CRUSTY_LIBEGL` at `godot-mali-fix` (below), and Crusty's `/tmp` links to its SDL and 64-bit EGL removed before each such port (Crusty never replaces them, so one run without these would keep the wrong SDL until a reboot). After such a port, `end_weston_port_leftovers` gives what's left of its process group 3 s, kills it as spruce's menu button ends a port, and unmounts the pack if the port's script couldn't: quitting sends SIGTERM to westonwrap.sh along with the game, so the script cleans up while the game is still exiting, and the game could be left behind holding `/tmp/weston` (ports without the pack exit cleanly). |
 
 ### `godot-mali-fix/`: Godot 4 on stock's Mali driver
@@ -112,6 +118,7 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 | `Emu/N64/mupen64plus/pad/InputAutoCfg-GKD350HUltra.ini` | the Anbernic one-stick layout | This pad's raw numbers. |
 | `Emu/N64/remaps/Spruce-GKD350HUltra.rmp` | `Spruce-AnbernicXX640480OneStick.rmp` (same content) | The C buttons on face buttons for RetroArch's N64 cores under "Spruce (per device)": without a file named for this platform, `load_n64_controller_profile` leaves the cores' defaults (C on a right stick this device doesn't have). |
 | `Emu/DC/default_configs/flycast/pads/GKD350HUltra/` | (own) | Positional A/B/X/Y, L1/R1 as the triggers (the Dreamcast pad has no other shoulder controls), L2/R2 as Z/C. |
+| `Emu/ARCADE/advmame-GKD350HUltra.rc` | `advmame-Pixel2.rc` | AdvanceMAME reads a config named for the platform (`platform_path`) and has none to fall back on: without it, its own defaults. Only the joystick numbers differ from the Pixel 2's: the d-pad on buttons 13-16 and Menu on 11 (this pad's js0 order). |
 | `RetroArch/platform/retroarch-GKD350HUltra.cfg.bak`, `RetroArch/.retroarch/autoconfig/linuxraw/gkd_atom_joypad.cfg` | (own) | This pad under RetroArch's linuxraw driver (no udevd). |
 | `App/-FirmwareUpdate-/basedosUpdate.sh` | `baseosUpdate.sh` | BasedOS installs an update only when asked (a `.based` just left on the card isn't installed), so its updater runs `basedos-update request` before the reboot. Its own copy, so the BaseOS devices' updater is upstream's; `firmwareUpdate.sh` sends BasedOS (`/etc/basedos-release`) to it with one line, before the BaseOS line. |
 
@@ -120,12 +127,18 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 Only where spruce has no per-platform mechanism, each change used by this platform alone:
 
 - **Device lists** (`Emu/*/config.json`, `App/*/config.json`): `BASEDOS` added where a system or app is
-  checked on the device. This is spruce's mechanism for listing.
+  checked on the device. This is spruce's mechanism for listing. Three systems get their own
+  `Emulator_BASEDOS` list instead: Media (no gvu: it played sideways on older BasedOS, not retested with the rotation library), NDS (no trngaje DraStic,
+  built only for other boards) and PSP (1.20.3 only: older BasedOS releases don't turn PPSSPP 2.0, which carries its own SDL3, so it
+  drew sideways; the list stays until the new BasedOS is the minimum). Saturn's `Emulator_64`, shared with oakMOSS, gets
+  `dependsOn` 64-bit as the Flip's list has, so the 32-bit build shows only its own list; oakMOSS isn't
+  in Saturn's `raBuild`, so PyUI treats the condition as met there.
 - **Per-platform branches** spruce already has for other platforms: `helperFunctions.sh` (detection by
   `/etc/basedos-release`, `device_names`), `App/PyUI/launch.sh`, `App/AccentColor/launch.sh`, `App/Gallery/launch.sh`,
-  `App/PixelReader/launch.sh`, the DraStic, Flycast, Mupen, PPSSPP,
-  BigPEmu and GameTank launch functions (`emu/lib/*_functions.sh`; the last two: the positional SDL pad
-  map, as for the Anbernics, which BasedOS's SDL needs to see this pad as a game controller at all),
+  `App/PixelReader/launch.sh`, the DraStic, Flycast, Mupen, PPSSPP, ScummVM, AdvanceMAME,
+  BigPEmu and GameTank launch functions (`emu/lib/*_functions.sh`; ScummVM, AdvanceMAME, BigPEmu and
+  GameTank: spruce's SDL pad map, as for the Anbernics, which BasedOS's SDL needs to see this pad as a
+  game controller at all), `firstboot.sh` (the platforms whose card unpacks `advmame.7z`),
   `App/-FirmwareUpdate-/firmwareUpdate.sh` (the line that sends BasedOS to its own updater).
 - **Settings lists** (`Saves/spruce/spruce-config.json`): `GKD_350H_ULTRA` added to the Home button
   action's `devices`, spruce's mechanism for which settings a device shows.

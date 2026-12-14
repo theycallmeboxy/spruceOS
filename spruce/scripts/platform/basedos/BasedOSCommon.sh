@@ -34,7 +34,8 @@ basedos_session_init() {
 }
 
 # PortMaster guesses the panel's orientation (stock's fbcon=rotate:3 and the panel's portrait mode
-# say 270) and would turn its GUI and ports on top of BasedOS's SDL2, which already turns the panel.
+# say 270) and would turn its GUI and ports on top of BasedOS, which already turns the picture for
+# every program.
 # Its device_info.txt reads /tmp/spruce_device_info.env after its own guess; runtime.sh writes that
 # file (write_device_info) before device_init, so the orientation is added here.
 basedos_portmaster_orientation() {
@@ -256,8 +257,8 @@ device_get_fw_version() {
 #   the first libSDL2 on the library path, PortMaster's own (its lib folder comes first), and
 #   Crusty can't use that build: it tells its own SDL's calls from the program's by the first
 #   memory range of the library, and that SDL's first range isn't its code, so Crusty fakes SDL's
-#   display device for it too and recurses until it runs out of files. BasedOS's SDL2 also turns
-#   the picture for this panel. CRUSTY_LIBSDL32 likewise, for the pack's 32-bit ports (BasedOS's
+#   display device for it too and recurses until it runs out of files. BasedOS's SDL2 is the one the
+#   rest of the system uses. CRUSTY_LIBSDL32 likewise, for the pack's 32-bit ports (BasedOS's
 #   /usr/lib32), and Crusty's /tmp links to its SDL are removed first: it never replaces them.
 # - after the port, what's left of it ended (end_weston_port_leftovers). Quitting (gptokeyb's
 #   Select+Start) sends SIGTERM to every process whose command line names the game, westonwrap.sh

@@ -85,7 +85,8 @@
         "ANBERNIC_RGXX",
         "OAKMOSS_A133P",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ],
       "selected": "scummvm-standalone",
       "overrides": {}
@@ -101,7 +102,8 @@
     "MIYOO_MINI_FAMILY",
     "DARKMOSS",
     "AISLPC",
-    "OAKMOSS_A133P"
+    "OAKMOSS_A133P",
+    "BASEDOS"
   ],
   "sortOrder": 5600,
   "brand": "modernengine",

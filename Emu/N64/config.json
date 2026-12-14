@@ -73,7 +73,8 @@
         "MIYOO_FLIP",
         "ANBERNIC_RGXX",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ],
       "options": [
         "64-bit",
@@ -113,7 +114,8 @@
         "MIYOO_FLIP",
         "ANBERNIC_RGXX",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ],
       "options": [
         "km_ludicrousn64_2k22_xtreme_amped",

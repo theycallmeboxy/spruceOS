@@ -486,7 +486,13 @@ setup_for_retroarch() {
         yabasanshiro) export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$EMU_DIR/lib64" ;;
     esac
 
-    export CORE_DIR="$RA_DIR/.retroarch/cores64"
+    case "$RA_BIN" in
+        ra32.*)
+            export CORE_DIR="$RA_DIR/.retroarch/cores"
+            export GLIBC_TUNABLES=glibc.rtld.execstack=2
+            ;;
+        *)      export CORE_DIR="$RA_DIR/.retroarch/cores64" ;;
+    esac
 
     if [ -f "$EMU_DIR/${CORE}_libretro.so" ]; then
         export CORE_PATH="$EMU_DIR/${CORE}_libretro.so"
@@ -495,6 +501,16 @@ setup_for_retroarch() {
     fi
 
     echo "$RA_BIN"
+}
+
+# RetroArch's Vulkan path (vulkan_launch.sh: 3DS). BasedOS carries stock's Mali Vulkan driver and
+# its ICD file in the loader's default place, so nothing to point at; RetroArch presents through
+# VK_KHR_display, and BasedOS's DRM rotation library turns the frames for the panel (checked
+# 2026-12-14: mGBA upright at 60 fps).
+device_vulkan_env() {
+    [ -f /usr/share/vulkan/icd.d/mali.json ] || return 1
+    export SDL_VIDEODRIVER=KMSDRM
+    export SDL_AUDIODRIVER=alsa
 }
 
 device_prepare_for_ports_run() {
@@ -544,7 +560,7 @@ vibrate() {
 }
 
 # fb0 is a dead shim under DRM, so grab the KMS plane. That plane is the panel's scanout, 1440x1600
-# and turned (BasedOS's SDL2 turns every frame with the RGA), so the capture is turned back 90
+# and turned (BasedOS's DRM rotation library turns every frame with the RGA), so the capture is turned back 90
 # degrees clockwise (ffmpeg transpose=1) to the 1600x1440 picture. spruce/bin/ffmpeg is the
 # static build with the kmsgrab demuxer (bin64/ffmpeg has none); BasedOS has no ffmpeg of its own.
 take_screenshot() {

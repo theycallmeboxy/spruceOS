@@ -105,8 +105,10 @@
       ],
       "options": [
         "DSperate",
+        "DSperate-Tate",
         "DraStic-original",
-        "pokedaisy_ds"
+        "pokedaisy_ds",
+        "arq_nds"
       ],
       "selected": "DSperate",
       "overrides": {}

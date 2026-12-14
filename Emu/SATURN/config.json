@@ -29,7 +29,8 @@
         "MIYOO_FLIP",
         "ANBERNIC_RGXX",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ],
       "options": [
         "64-bit",
@@ -145,7 +146,10 @@
         "BASEDOS"
       ],
       "selected": "yabasanshiro_libretro",
-      "overrides": {}
+      "overrides": {},
+      "dependsOn": {
+        "raBuild": "64-bit"
+      }
     },
     "Emulator_32": {
       "display": "Emulator",
@@ -159,7 +163,8 @@
         "MIYOO_FLIP",
         "ANBERNIC_RGXX",
         "DARKMOSS",
-        "AISLPC"
+        "AISLPC",
+        "BASEDOS"
       ],
       "selected": "yabadabadoo",
       "overrides": {},

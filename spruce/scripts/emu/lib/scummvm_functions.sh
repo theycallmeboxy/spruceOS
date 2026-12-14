@@ -44,6 +44,13 @@ _set_scummvm_platform() {
 			# like the db's TRIMUI/MIYOO rows: A is the button marked A.
 			export_sdl_gamecontroller_map
 			;;
+		"GKD350HUltra")
+			SCUMMVM_CONFIG="/mnt/SDCARD/Saves/.config/scummvm-flip/scummvm.ini"
+			export LD_LIBRARY_PATH="$EMU_DIR/lib:$LD_LIBRARY_PATH"
+			# gamecontrollerdb.txt has no row for this pad and BasedOS has no udev: spruce's
+			# map, label-named as for the Anbernics.
+			export_sdl_gamecontroller_map
+			;;
 		"A30")
 			SCUMMVM_BIN="$EMU_DIR/scummvm.a30"
 			SCUMMVM_CONFIG="/mnt/SDCARD/Saves/.config/scummvm-a30/scummvm.ini"
