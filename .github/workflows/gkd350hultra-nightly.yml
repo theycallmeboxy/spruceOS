@@ -2,8 +2,8 @@ name: 350H Ultra nightly (unofficial)
 
 # Fork only, not part of spruce. When spruce publishes a nightly, this builds it
 # with the 350H Ultra branch (gkd350h-ultra) merged in: a full spruceV*.7z,
-# published as a release of this repository. It checks spruce's OTA feed every
-# two hours and builds only when the pair (spruce's nightly commit, the branch's
+# published as a release of this repository. It checks spruce's OTA feed once a
+# day (10:23 UTC) and builds only when the pair (spruce's nightly commit, the branch's
 # commit) hasn't been built yet. A merge conflict fails the run (GitHub emails
 # the repository owner); nothing is pushed to any branch.
 #
@@ -14,7 +14,7 @@ name: 350H Ultra nightly (unofficial)
 
 on:
   schedule:
-    - cron: '23 */2 * * *'
+    - cron: '23 10 * * *'
   workflow_dispatch:
     inputs:
       force:
