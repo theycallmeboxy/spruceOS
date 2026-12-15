@@ -272,8 +272,7 @@ is_weston_port() {
 }
 
 # end_weston_port_leftovers <port session id>: give what's left in the port's process group 3 s to
-# exit, then kill it, as spruce's menu button ends a port (button_actions.sh); then unmount the
-# pack if the port's script couldn't.
+# exit, then kill it, as spruce's menu button ends a port (button_actions.sh).
 end_weston_port_leftovers() {
     _i=0
     while kill -0 -"$1" 2>/dev/null && [ "$_i" -lt 30 ]; do
@@ -285,9 +284,21 @@ end_weston_port_leftovers() {
         kill -9 -"$1" 2>/dev/null
         sleep 0.5
     fi
-    if grep -q " /tmp/weston " /proc/mounts; then
-        umount /tmp/weston 2>/dev/null && log_message "Weston port: unmounted the pack its script left mounted"
-    fi
+}
+
+# end_port_runtime_mounts: ports mount PortMaster's runtimes (squashfs files: the Weston pack,
+# Godot, Java, Mono) on /tmp/<name> or under $HOME, and unmount them as their last step. A port
+# ended with its quit combo or by the menu button never gets there, and the loop mount stayed
+# (/tmp/godot after Godot ports, /tmp/weston). Unmounts what is still there, newest first so
+# stacked mounts go too. Without -l: a runtime something still uses is left mounted, not pulled
+# from under it.
+end_port_runtime_mounts() {
+    awk -v home="$HOME" '
+        $3 == "squashfs" && (index($2, "/tmp/") == 1 || index($2, home "/") == 1) { m[++n] = $2 }
+        END { for (i = n; i > 0; i--) print m[i] }' /proc/mounts |
+    while read -r _m; do
+        umount "$_m" 2>/dev/null && log_message "Port: unmounted the runtime its script left mounted at $_m"
+    done
 }
 
 # basedos_port_failed <message>: undo device_prepare_for_ports_run and say why the port didn't
@@ -323,6 +334,7 @@ run_basedos_port() {
     set_port_abxy_scheme
     launch_script="$ROM_FILE"
     tmp_launch_script=""
+    python_bound=""
     if is_retroarch_port; then
         . /mnt/SDCARD/spruce/scripts/emu/lib/ra_functions.sh
         prepare_ra_config 2>/dev/null
@@ -353,9 +365,14 @@ run_basedos_port() {
         log_message "Launching RA port $ROM_FILE with $_ra --config $PLATFORM_CFG"
         cd /mnt/SDCARD/RetroArch/
     else
-        mount -o bind \
-            /mnt/SDCARD/Persistent/portmaster/bin/python3.10 \
-            /mnt/SDCARD/Persistent/portmaster/bin/python
+        # Bound only if it isn't already, and unmounted after the port: run_port binds every launch
+        # and never unmounts, which left 16 binds stacked on the path after a test session. Checking
+        # first also covers a launcher that was killed before it could unmount.
+        if ! grep -q " /mnt/SDCARD/Persistent/portmaster/bin/python " /proc/mounts; then
+            mount -o bind \
+                /mnt/SDCARD/Persistent/portmaster/bin/python3.10 \
+                /mnt/SDCARD/Persistent/portmaster/bin/python && python_bound=1
+        fi
 
         log_message "PORTS_DIR: $PORTS_DIR, HOME=$HOME, LD_LIBRARY_PATH=$LD_LIBRARY_PATH, PATH=$PATH"
     fi
@@ -400,6 +417,8 @@ run_basedos_port() {
         end_weston_port_leftovers "$SID"
         [ -n "$weston_udev" ] && basedos-udev stop
     fi
+    end_port_runtime_mounts
+    [ -n "$python_bound" ] && umount /mnt/SDCARD/Persistent/portmaster/bin/python 2>/dev/null
 
     device_cleanup_after_ports_run
 }
