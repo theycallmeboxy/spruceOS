@@ -127,7 +127,9 @@ run_ppsspp() {
 			export_sdl_gamecontroller_map positional
 			;;
 		# BasedOS has no udev, so SDL finds no mapping for the pad on its own;
-		# the same positional map and controls layout as the Anbernics.
+		# the same positional map and controls layout as the Anbernics. One map
+		# for both builds: SDL2 (1.20.3) and PPSSPP 2.0's built-in SDL3 both read
+		# SDL_GAMECONTROLLERCONFIG and number this pad's evdev buttons alike.
 		"GKD350HUltra")
 			export_sdl_gamecontroller_map positional
 			;;

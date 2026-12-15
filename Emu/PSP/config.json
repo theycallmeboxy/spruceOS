@@ -24,17 +24,7 @@
         "ANBERNIC_RGXX",
         "DARKMOSS",
         "AISLPC",
-        "OAKMOSS_A133P"
-      ]
-    },
-    "Emulator_BASEDOS": {
-      "display": "Emulator",
-      "options": [
-        "PPSSPP-1.20.3-SA"
-      ],
-      "selected": "PPSSPP-1.20.3-SA",
-      "overrides": {},
-      "devices": [
+        "OAKMOSS_A133P",
         "BASEDOS"
       ]
     },

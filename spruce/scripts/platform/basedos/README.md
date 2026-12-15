@@ -113,7 +113,7 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 |---|---|---|
 | `App/PyUI/main-ui/devices/gkd/gkd350hultra-system.json` | `darkmoss/json/pixel2-darkmoss-system.json` (same content) | PyUI's defaults for a fresh card (`SYSTEM_JSON_DEFAULT`); the platform used to point at the Pixel 2's file. |
 | `Emu/NDS/config/drastic-GKD350HUltra.cfg` (and `.bak`) | the Miniloong's | This pad's d-pad (b12-b15), touch press on L3. |
-| `Emu/PSP/default_configs/SYSTEM/ppsspp-GKD350HUltra.ini`, `controls-GKD350HUltra.ini` | the E5 Plus's config, the H700 controls layout | The positional pad map. |
+| `Emu/PSP/default_configs/SYSTEM/ppsspp-GKD350HUltra.ini`, `controls-GKD350HUltra.ini` | the E5 Plus's config, the H700 controls layout | The positional pad map, for PPSSPP 2.0 (SDL3) and 1.20.3 alike. |
 | `Emu/SATURN/pad/keymap-GKD350HUltra.json`, `es-GKD350HUltra.xml` | the Miniloong layout | The d-pad on b12-b15; written by hand from the measured pad and checked on the device (spruce's generator for that folder doesn't know this platform folder: keep them when it regenerates). |
 | `Emu/N64/mupen64plus/pad/InputAutoCfg-GKD350HUltra.ini` | the Anbernic one-stick layout | This pad's raw numbers. |
 | `Emu/N64/remaps/Spruce-GKD350HUltra.rmp` | `Spruce-AnbernicXX640480OneStick.rmp` (same content) | The C buttons on face buttons for RetroArch's N64 cores under "Spruce (per device)": without a file named for this platform, `load_n64_controller_profile` leaves the cores' defaults (C on a right stick this device doesn't have). |
@@ -127,10 +127,11 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 Only where spruce has no per-platform mechanism, each change used by this platform alone:
 
 - **Device lists** (`Emu/*/config.json`, `App/*/config.json`): `BASEDOS` added where a system or app is
-  checked on the device. This is spruce's mechanism for listing. Three systems get their own
-  `Emulator_BASEDOS` list instead: Media (no gvu: it played sideways on older BasedOS, not retested with the rotation library), NDS (no trngaje DraStic,
-  built only for other boards) and PSP (1.20.3 only: older BasedOS releases don't turn PPSSPP 2.0, which carries its own SDL3, so it
-  drew sideways; the list stays until the new BasedOS is the minimum). Saturn's `Emulator_64`, shared with oakMOSS, gets
+  checked on the device. This is spruce's mechanism for listing. One system gets its own
+  `Emulator_BASEDOS` list instead: NDS (no trngaje DraStic, built only for other boards). Media uses the same list as other devices
+  (gvu by default, with the GVU browser launcher); gvu draws to the display itself and needs BasedOS 0.0.2 or later for an upright picture. gvu's d-pad does not seek here (L1/R1 do): spruce passes gvu no d-pad keys, and this pad's d-pad
+  sends the d-pad button codes (544-547), the same as most dArkMoss devices on that list. PSP uses the same list as other devices (PPSSPP 2.0 by default, 1.20.3 as the
+  older build); 2.0 carries its own SDL3 and needs BasedOS 0.0.2 or later to be turned upright, and shows sideways on older BasedOS. Saturn's `Emulator_64`, shared with oakMOSS, gets
   `dependsOn` 64-bit as the Flip's list has, so the 32-bit build shows only its own list; oakMOSS isn't
   in Saturn's `raBuild`, so PyUI treats the condition as met there.
 - **Per-platform branches** spruce already has for other platforms: `helperFunctions.sh` (detection by
