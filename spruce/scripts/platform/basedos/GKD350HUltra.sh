@@ -376,6 +376,7 @@ set_volume() {
 
     amixer -q sset -M "${VOLUME_CONTROL:-Master}" "${VOLUME_PCT}%" 2>/dev/null
     bt_headset_volume "$(( VOLUME_PCT / 5 ))"
+    usb_audio_follow_volume "$(( VOLUME_PCT / 5 ))"
     apply_playback_path
     log_message "$PLATFORM: volume ${VOLUME_LV}/20 (${VOLUME_PCT}%)"
 
@@ -441,6 +442,23 @@ device_backlight_up() {
 # another HOME gets raw hw:0,0. device_write_default_asound_rc names its default
 # spruce_speaker; asound-setup.sh adds spruce_bt and the default.
 ASOUND_SPRUCE_PCMS=1
+
+# USB sound cards (headsets, DACs): asound-setup.sh routes to one ahead of the ES9018, set_volume
+# follows it (usb_audio_follow_volume) and usb_audio_watchdog.sh, started with the watchdogs,
+# follows one plugged in or pulled out. BasedOS's kernel has snd-usb-audio, and devtmpfs makes
+# the /dev/snd nodes the watchdog watches, so no udev is needed.
+device_usb_audio_supported() {
+    [ "$ASOUND_SPRUCE_PCMS" = 1 ]
+}
+
+# The common watchdogs, plus USB audio's hot-plug watchdog, as on the Flip.
+launch_startup_watchdogs() {
+    launch_common_startup_watchdogs_v2
+    stop_running_watchdog /mnt/SDCARD/spruce/scripts/usb_audio_watchdog.sh
+    if device_usb_audio_supported; then
+        /mnt/SDCARD/spruce/scripts/usb_audio_watchdog.sh &
+    fi
+}
 
   #############################
 #####   MENU LOOP HOOKS   #####
