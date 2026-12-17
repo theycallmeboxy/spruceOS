@@ -35,7 +35,7 @@ DONE_MSG="Your device will now reboot to install the update, then restart once f
 # request_install: tell BasedOS to install the update at the next boot.
 request_install() {
     /usr/sbin/basedos-update request ||
-        bail "BasedOS couldn't be told to install the update. The file stays on the card: restart holding Select and choose Install update."
+        bail "BasedOS couldn't be told to install the update. The file stays on the card: restart holding Select and choose Update BasedOS, then Install from SD card."
 }
 REPO="$(basedos_repo)"
 MANUAL_HELP="Please visit github.com/$REPO to manually download the proper version for your device."

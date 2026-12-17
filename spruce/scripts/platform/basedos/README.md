@@ -69,7 +69,7 @@ early, so it could fail to recognise the timer's wake (and "Shutdown after sleep
 It sources `BasedOSCommon.cfg` first, then sets this board's values; nothing comes from `darkmoss/`. Some
 began as `dArkMossCommon.cfg`'s (the battery, backlight and SD card paths, the GPU's governors). Left
 out as dArkMoss-only (2026-11-24): `BATTERYPLUS_PERCENT_FILE` (a dArkMoss image service),
-`CPU_SMART_GOVENOR` (cpu0's governor; cpu0 is parked here), `RA_BIN_32` (no 32-bit RetroArch) and the
+`CPU_SMART_GOVENOR` (cpu0's governor; cpu0 is parked here) and the
 `SYSTEM_VOLUME_*` table (this platform's `set_volume` maps the level itself).
 
 `SCREEN_ROTATION`, how far PyUI (its own SDL2) turns its canvas, follows `BASEDOS_PANEL_ROTATION_CCW` in
@@ -135,7 +135,7 @@ Only where spruce has no per-platform mechanism, each change used by this platfo
   `dependsOn` 64-bit as the Flip's list has, so the 32-bit build shows only its own list; oakMOSS isn't
   in Saturn's `raBuild`, so PyUI treats the condition as met there.
 - **Per-platform branches** spruce already has for other platforms: `helperFunctions.sh` (detection by
-  `/etc/basedos-release`, `device_names`), `App/PyUI/launch.sh`, `App/AccentColor/launch.sh`, `App/Gallery/launch.sh`,
+  `/etc/basedos-release`, `device_names`), `App/PyUI/launch.sh`, `App/AccentColor/launch.sh`,
   `App/PixelReader/launch.sh`, the DraStic, Flycast, Mupen, PPSSPP, ScummVM, AdvanceMAME,
   BigPEmu and GameTank launch functions (`emu/lib/*_functions.sh`; ScummVM, AdvanceMAME, BigPEmu and
   GameTank: spruce's SDL pad map, as for the Anbernics, which BasedOS's SDL needs to see this pad as a
