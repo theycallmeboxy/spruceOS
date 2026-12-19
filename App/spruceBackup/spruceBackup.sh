@@ -117,11 +117,13 @@ folders="
 /mnt/SDCARD/Emu/NDS/config/drastic-AnbernicXX640480NoStick.cfg
 /mnt/SDCARD/Emu/NDS/config/drastic-AnbernicXX640480OneStick.cfg
 /mnt/SDCARD/Emu/NDS/config/drastic-AnbernicXX720480NoStick.cfg
+/mnt/SDCARD/Emu/NDS/config/drastic-GKD350HUltra.cfg
 /mnt/SDCARD/Emu/NDS/savestates
 /mnt/SDCARD/Emu/NDS/resources/settings_A30.json
 /mnt/SDCARD/Emu/NDS/resources/settings_Flip.json
 /mnt/SDCARD/Emu/NDS/resources/settings_MiyooMini.json
 /mnt/SDCARD/Emu/NDS/resources/settings_Pixel2.json
+/mnt/SDCARD/Emu/NDS/resources/settings_GKD350HUltra.json
 /mnt/SDCARD/RetroArch/igm.json
 /mnt/SDCARD/RetroArch/igm_items.json
 /mnt/SDCARD/RetroArch/.retroarch/config

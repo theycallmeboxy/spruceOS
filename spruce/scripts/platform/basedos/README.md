@@ -49,6 +49,7 @@ Differences from the originals:
 | Not copied: dArkMoss's firmware functions (`darkmoss_installed_version`, `darkmoss_unit`, the update checks) | BasedOS updates through its own updater (BasedOSCommon.sh, `basedosUpdate.sh`). |
 | Replaced by this platform's own: `device_init`, `device_write_default_asound_rc`, `device_low_battery_shutdown_ok`, `set_default_ra_hotkeys`, `set_event_arg_for_idlemon` | Board differences: the ES9018K2M DAC's "Digital" control as the volume (no softvol), the bq25890 charger, this pad's RetroArch numbering, idle watch on the pad's js node. |
 | Added: `device_home_button_pressed` (as the Smart Pro S's and XU20's, `tina-stock/SmartProS.sh`, `oakmoss/XU20.sh`) | The button printed "Home" (`B_HOME`): in a game, the Home button action from Button Settings (`homeAction`, listed for `GKD_350H_ULTRA` in `Saves/spruce/spruce-config.json`); without it, buttons_watchdog's call fell through to `device.sh`'s logging default. Checked on the unit 2026-11-21: Home in RetroArch saved the game and opened the Game Switcher. |
+| `set_volume` calls `usb_audio_follow_volume`; added `device_usb_audio_supported` and `launch_startup_watchdogs` (as the Flip's, `tina-stock/Flip.sh`) | Turns on spruce's USB sound card support: a USB DAC or headset is played to ahead of the built-in DAC, the volume follows it, and `usb_audio_watchdog.sh` notices one plugged in or pulled out. Checked on the unit 2026-12-17 with a VECLA DEVASTATOR Plus: menu, RetroArch, volume, unplug and replug. |
 | Added: `device_vulkan_env` (as the Flip's, `tina-stock/Flip.sh`) | spruce takes RetroArch's Vulkan path (`vulkan_launch.sh`, 3DS) only where the device defines it. BasedOS carries stock's Mali Vulkan driver and its ICD file where the loader looks by default, so it only checks that file and sets SDL's KMSDRM and ALSA drivers. Checked on the unit 2026-12-14: RetroArch on Vulkan (`VK_KHR_display`, turned by BasedOS's DRM rotation library) upright, mGBA at 60 fps. |
 
 The board's own code sits above the banner; the sources it needs (`common64bit.sh`,
@@ -120,6 +121,7 @@ closed driver: an open GL stack (Panfrost) would make it unneeded.
 | `Emu/DC/default_configs/flycast/pads/GKD350HUltra/` | (own) | Positional A/B/X/Y, L1/R1 as the triggers (the Dreamcast pad has no other shoulder controls), L2/R2 as Z/C. |
 | `Emu/ARCADE/advmame-GKD350HUltra.rc` | `advmame-Pixel2.rc` | AdvanceMAME reads a config named for the platform (`platform_path`) and has none to fall back on: without it, its own defaults. Only the joystick numbers differ from the Pixel 2's: the d-pad on buttons 13-16 and Menu on 11 (this pad's js0 order). |
 | `RetroArch/platform/retroarch-GKD350HUltra.cfg.bak`, `RetroArch/.retroarch/autoconfig/linuxraw/gkd_atom_joypad.cfg` | (own) | This pad under RetroArch's linuxraw driver (no udevd). |
+| `App/ButtonReader/devices/GKD350HUltra.json` | the Miniloong's layout | Button Reader's manifest: this device's controls, as measured on the unit. |
 | `App/-FirmwareUpdate-/basedosUpdate.sh` | `baseosUpdate.sh` | BasedOS installs an update only when asked (a `.based` just left on the card isn't installed), so its updater runs `basedos-update request` before the reboot. Its own copy, so the BaseOS devices' updater is upstream's; `firmwareUpdate.sh` sends BasedOS (`/etc/basedos-release`) to it with one line, before the BaseOS line. |
 
 ## Where this platform still edits shared files, and why
@@ -143,6 +145,8 @@ Only where spruce has no per-platform mechanism, each change used by this platfo
   `App/-FirmwareUpdate-/firmwareUpdate.sh` (the line that sends BasedOS to its own updater).
 - **Settings lists** (`Saves/spruce/spruce-config.json`): `GKD_350H_ULTRA` added to the Home button
   action's `devices`, spruce's mechanism for which settings a device shows.
+- **`App/spruceBackup/spruceBackup.sh`**: this platform's DraStic config and settings in the backup list, so an
+  update keeps them.
 - **`emu/standard_launch.sh`'s PORTS arm** calls `run_basedos_port` for `PLATFORM_FAMILY` basedos: spruce
   has no per-platform hook for ports (the A30 has its own Emu system, A30PORTS, instead), so this one
   dispatch line is the minimum. For the maintainers to fold in as they see fit.
@@ -154,8 +158,8 @@ Only where spruce has no per-platform mechanism, each change used by this platfo
   `runtimeHelper.sh`, and `utils/spruce_system_user.sh` removed: see the hooks above.
 - `App/-FirmwareUpdate-/baseosUpdate.sh`: upstream's again; BasedOS has its own copy (above).
 - **Mupen64Plus's Rice and Glide64mk2 plugins** (`Emu/N64/mupen64plus/*.so`): spruce's binaries, used by
-  every device. The fork had rebuilt them with `M64P_VIEWPORT_Y` from theycallmeboxy/mupen64plus-spruce,
-  whose pull request isn't merged; until it is, N64 games under those two plugins sit at the bottom of this
-  panel (the Mupen launch arm still sets the variable, which spruce's plugins ignore).
+  every device. They ignore the `M64P_VIEWPORT_Y` the Mupen launch arm sets, so N64 games under those two plugins
+  sit at the bottom of this panel until spruceUI/mupen64plus-spruce pull request 4, which adds it, is merged and
+  the plugins rebuilt.
 - `Emu/SATURN/pad/README.md`: the note about this platform's hand-written pad files is in this file now
   (the table above).

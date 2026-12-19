@@ -1,0 +1,160 @@
+{
+  "schema": "spruce-button-reader-device/1",
+  "platform": "GKD350HUltra",
+  "name": "GKD 350H Ultra",
+  "brand": "GKD",
+  "models": [
+    "GKD 350H Ultra"
+  ],
+  "family": "basedos",
+  "base": "BasedOS",
+  "soc": "Rockchip RK3576S",
+  "arch": "aarch64",
+  "identify": "helperFunctions.sh: BASEDOS_TARGET=gkd350hultra in /etc/basedos-release, checked before /proc/cpuinfo (its Cortex-A53 cores report the H700's part 0xd03)",
+  "cfg": "spruce/scripts/platform/basedos/GKD350HUltra.cfg",
+  "spruce_ref": "8883c3735c",
+  "face_print": "nintendo",
+  "sources": {
+    "pad": {
+      "kind": "joypad",
+      "node": "gkd_atom_joypad",
+      "by_path": "platform-gamekiddy-joypad-event-joystick",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16",
+      "note": "carries every button but Power and the volume rocker, the stick and FF rumble; BasedOS runs no udev, so the by-path link isn't there and spruce finds the node by name"
+    },
+    "power": {
+      "kind": "pmic",
+      "node": "rk805 pwrkey",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "vol": {
+      "kind": "gpio-keys",
+      "node": "gpio-keys",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    }
+  },
+  "controls": {
+    "BOTTOM": {
+      "code": "1 304",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "RIGHT": {
+      "code": "1 305",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "TOP": {
+      "code": "1 307",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "LEFT": {
+      "code": "1 308",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "DPAD_UP": {
+      "code": "1 544",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "DPAD_DOWN": {
+      "code": "1 545",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "DPAD_LEFT": {
+      "code": "1 546",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "DPAD_RIGHT": {
+      "code": "1 547",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "L1": {
+      "code": "1 310",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "R1": {
+      "code": "1 311",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "L2": {
+      "code": "1 312",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "R2": {
+      "code": "1 313",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "L3": {
+      "code": "1 317",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "SELECT": {
+      "code": "1 314",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "START": {
+      "code": "1 315",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "MENU": {
+      "code": "1 316",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "HOME": {
+      "code": "1 704",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "VOL_UP": {
+      "code": "1 115",
+      "source": "vol",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "VOL_DOWN": {
+      "code": "1 114",
+      "source": "vol",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "POWER": {
+      "code": "1 116",
+      "source": "power",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16"
+    },
+    "LEFT_STICK": {
+      "x": "3 0",
+      "y": "3 1",
+      "source": "pad",
+      "from": "measured: the 350H Ultra's input devices, 2026-11-16",
+      "note": "reports -900 to 899; measured travel X -726 to 658, Y -780 to 754"
+    }
+  },
+  "absent": {
+    "R3": "single stick (DEVICE_NUM_ANALOG_STICKS=1)",
+    "RIGHT_STICK": "single stick (DEVICE_NUM_ANALOG_STICKS=1)",
+    "FN_SWITCH": "none",
+    "FN_LEFT": "none",
+    "FN_RIGHT": "none",
+    "LID": "none"
+  },
+  "evidence": [
+    "spruce/scripts/platform/basedos/GKD350HUltra.cfg",
+    "BasedOS docs/recon.md (github.com/theycallmeboxy/BasedOS)"
+  ],
+  "notes": [
+    "L2 and R2 are plain keys, not triggers."
+  ]
+}
