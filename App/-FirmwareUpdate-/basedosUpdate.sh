@@ -67,7 +67,7 @@ if ! device_wifi_is_available; then
 elif [ "$(jq -r '.wifi' "$SYSTEM_JSON" 2>/dev/null)" != "1" ]; then
     bail "WiFi is off, so the update cannot be downloaded. Please enable WiFi from spruce settings and try again."
 fi
-# The newest release with an update file for this model, pre-releases included (BasedOSCommon.sh).
+# The newest full release with an update file for this model; pre-releases are installed by hand (BasedOSCommon.sh).
 if ! basedos_latest_release /tmp/basedos_release.json; then
     bail "Could not reach GitHub to look for a BasedOS update. Please try again later."
 fi

@@ -156,10 +156,10 @@ device_needs_strict_unmount() {
 # request) and reboots. BasedOS names itself as FlipBase does (/etc/basedos-release, BASEDOS_ keys),
 # so it has its own helpers here rather than the BaseOS ones (baseos_field, baseos_repo).
 #
-# BasedOS's releases are pre-releases so far, which GitHub's /releases/latest leaves out, and each
-# carries the same file name (basedos-gkd350hultra-0.0.1.based): a release is told by its tag
-# (v0.0.1-pre.8), and the installed BasedOS by its build, git describe when it was built
-# (v0.0.1-pre.8, or v0.0.1-pre.8-46-ge46ad4c for one built after that tag).
+# The update offered is the newest full release. Pre-releases are previews, installed by hand (or
+# from BasedOS's own menu, "Install from OTA (preview)"), as basedos-update latest release does.
+# A release is told by its tag (v0.0.3), and the installed BasedOS by its build, git describe when
+# it was built (v0.0.3, or v0.0.4-pre.1-46-ge46ad4c for one built after a preview's tag).
 
 # basedos_field <KEY>: BASEDOS_<KEY> from /etc/basedos-release, quotes removed.
 basedos_field() {
@@ -171,13 +171,13 @@ basedos_repo() {
     echo "theycallmeboxy/BasedOS"
 }
 
-# basedos_latest_release <file>: GitHub's JSON for the newest published release, pre-releases
-# included, with an update file for this model. Status 1 when GitHub can't be read or has none.
+# basedos_latest_release <file>: GitHub's JSON for the newest published full release (not a
+# pre-release) with an update file for this model. Status 1 when GitHub can't be read or has none.
 basedos_latest_release() {
     _blr_target="$(basedos_field TARGET)"
     [ -n "$_blr_target" ] || return 1
     curl -sf -m 20 "https://api.github.com/repos/$(basedos_repo)/releases?per_page=20" 2>/dev/null |
-        jq -e --arg p "basedos-$_blr_target-" '[.[] | select(.draft | not)
+        jq -e --arg p "basedos-$_blr_target-" '[.[] | select(.draft | not) | select(.prerelease | not)
             | select(any(.assets[]?; .name | startswith($p) and endswith(".based")))] | first' > "$1" 2>/dev/null
 }
 
