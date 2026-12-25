@@ -37,6 +37,15 @@
       ],
       "selected": "Performance",
       "overrides": {}
+    },
+    "Achievements": {
+      "display": "Achievements",
+      "options": [
+        "Default",
+        "Off"
+      ],
+      "selected": "Default",
+      "overrides": {}
     }
   },
   "sortOrder": 5100,
