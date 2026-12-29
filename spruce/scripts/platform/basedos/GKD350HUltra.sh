@@ -13,7 +13,17 @@
 . "/mnt/SDCARD/spruce/scripts/platform/utils/sleep_functions.sh"
 . "/mnt/SDCARD/spruce/scripts/platform/basedos/BasedOSCommon.sh"
 
+# The menu's files into memory while the scripts before it run: from a cold start PyUI spends more
+# time waiting for the card than starting. Python first (it's needed first, 16 MB), then PyUI's SDL
+# and its own modules. Only reads, and what isn't there is skipped.
+read_menu_files_ahead() {
+    cat /mnt/SDCARD/spruce/flip/bin/python3.10 /mnt/SDCARD/App/PyUI/dll/libSDL2-2.0.so \
+        /mnt/SDCARD/App/PyUI/dll/libSDL2_*-2.0.so
+    find /mnt/SDCARD/App/PyUI/main-ui -name "*.cpython-310.pyc" -exec cat {} +
+} > /dev/null 2>&1
+
 device_init() {
+    read_menu_files_ahead &
     resolve_pad_node
     log_message "$PLATFORM: card is ${SD_DEV:-<unresolved>} at $SD_MOUNTPOINT ($(basedos_field BUILD))"
     resolve_key_event_node
