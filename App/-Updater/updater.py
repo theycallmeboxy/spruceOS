@@ -65,7 +65,8 @@ VERSION_FILE = f"{SD_ROOT}/spruce/spruce"
 APP_CONFIG = f"{APP_DIR}/config.json"
 QUEUE_FILE = f"{OTA_TMP_DIR}/ota_queue"
 NIGHTLY_BASE_FILE = f"{SD_ROOT}/Saves/spruce/ota_nightly_base"
-NIGHTLY_MARKER_RE = re.compile(r"^\d+\.\d+(?:\.\d+)*-\d{8}$")
+# <base>-<date>, or <base>-<date>-gkd350hultra for this fork's releases.
+NIGHTLY_MARKER_RE = re.compile(r"^\d+\.\d+(?:\.\d+)*-\d{8}(?:-gkd350hultra)?$")
 
 PERFORM_DELETION = True
 DELETE_UPDATE = True
