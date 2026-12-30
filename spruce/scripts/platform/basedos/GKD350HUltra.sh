@@ -351,6 +351,12 @@ apply_playback_path() {
     fi
 }
 
+# PyUI opens its sound once its display is up, not before: on HDMI the stock kernel stops whatever is
+# playing each time a program looks the screen up, and PyUI's own look-up left its menu silent.
+device_defer_startup_audio() {
+    return 0
+}
+
 get_volume_level() {
     jq -r '.vol' "$SYSTEM_JSON" 2>/dev/null || echo 0
 }
