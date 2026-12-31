@@ -48,6 +48,18 @@ setup_rumble_env() {
 	esac
 }
 
+# ── panel refresh rate ─────────────────────────────────────────────
+# Names the panel's refresh rate folder for RetroArch, which then runs the panel
+# at each game's own rate (HAVE_SPRUCE_PANEL_REFRESH in spruceUI/RetroArch).
+# With the setting off, or on a base without the folder, nothing changes.
+
+setup_panel_refresh_env() {
+	unset SPRUCE_PANEL_REFRESH_DIR
+	[ "$(get_config_value '.menuOptions."Emulator Settings".matchRefreshRate.selected' "False")" = "True" ] || return 0
+	_pr_env="$(panel_refresh_dir)" && export SPRUCE_PANEL_REFRESH_DIR="$_pr_env"
+	return 0
+}
+
 # A console may turn achievements off for its own launches. The switch can only
 # disable (the global mode stays the ceiling) and it holds no RetroArch state of
 # its own: every launcher resolves the mode it runs with at launch time.
@@ -385,6 +397,7 @@ run_retroarch() {
 	/mnt/SDCARD/spruce/scripts/asound-setup.sh "$RA_DIR"
 
 	setup_rumble_env
+	setup_panel_refresh_env
 
 	RA_PARAMS=""
 	if [ "$VERBOSE_EMU" = "1" ]; then

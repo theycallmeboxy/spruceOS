@@ -155,6 +155,7 @@ while true; do
             /tmp/cmd_to_run.sh >/dev/null 2>&1
         fi
         cmd_exit_code=$?
+        panel_refresh_reset # In case the game crashed before it could
 
         rm /tmp/cmd_to_run.sh
         if [ -f /tmp/cmd_to_run.sh ]; then

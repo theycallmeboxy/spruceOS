@@ -639,6 +639,40 @@ version_older_than() {
       "$(printf '%s' "$2" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')" ] 2>/dev/null
 }
 
+# Panel refresh rate, on a base that lets programs change it in place. The interface is BaseOS's
+# (its docs/14-panel-refresh-rate.md), in millihertz. On a base without it these do nothing.
+# RetroArch sets a game's rate itself (setup_panel_refresh_env in emu/lib/ra_functions.sh).
+
+# Prints the interface's folder, or fails on a base without one. Its name is only here.
+panel_refresh_dir() {
+    for _pr_dir in /sys/kernel/baseos_panel; do
+        [ -w "$_pr_dir/refresh_mhz" ] && { echo "$_pr_dir"; return 0; }
+    done
+    return 1
+}
+
+# Back to the panel's own rate, whatever the last game left.
+panel_refresh_reset() {
+    _pr_dir="$(panel_refresh_dir)" || return 0
+    { echo 0 > "$_pr_dir/refresh_mhz"; } 2>/dev/null || true
+}
+
+# Sleep puts the panel back to its own rate without the game knowing. Before sleep, this prints
+# the game's rate, or nothing if the panel is at its own.
+panel_refresh_save() {
+    _pr_dir="$(panel_refresh_dir)" || return 0
+    _pr_now="$(cat "$_pr_dir/refresh_mhz" 2>/dev/null)"
+    [ "$_pr_now" = "$(cat "$_pr_dir/stock_mhz" 2>/dev/null)" ] || echo "$_pr_now"
+}
+
+# After wake: puts back what panel_refresh_save printed ($1).
+panel_refresh_restore() {
+    [ -n "$1" ] || return 0
+    _pr_dir="$(panel_refresh_dir)" || return 0
+    { echo "$1" > "$_pr_dir/refresh_mhz"; } 2>/dev/null ||
+        log_message "Panel refresh: could not set $1 millihertz again after sleep"
+}
+
 # BASEOS_$1 from BaseOS, or FLIPBASE_$1 from FlipBase, BaseOS-my355's successor.
 baseos_field() {
     if [ -f /etc/flipbase-release ]; then

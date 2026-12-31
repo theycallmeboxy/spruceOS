@@ -378,6 +378,19 @@
                 ],
                 "selected": "False"
             },
+            "matchRefreshRate": {
+                "devices": [
+                    "ANBERNIC_RGXX",
+                    "BASEDOS"
+                ],
+                "display": "RA: match screen to game speed",
+                "description": "smoother scrolling in games that don't run at 60 Hz",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "selected": "False"
+            },
             "verboseLogging": {
                 "display": "Verbose emulator logging",
                 "description": "log output to SD card for debugging",

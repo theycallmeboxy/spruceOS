@@ -217,9 +217,12 @@ trigger_sleep() {
 killall -q idlemon 2>/dev/null
 killall -q idle_watchdog.sh 2>/dev/null
 
+panel_mhz="$(panel_refresh_save)"
+
 trigger_sleep
 
 device_exit_sleep
+panel_refresh_restore "$panel_mhz"
 
 log_activity_event "$current_app" "START"
 
